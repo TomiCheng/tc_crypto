@@ -27,8 +27,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   so its results may use tables.
 
 The crate list and workspace-wide checks live in the root
-[README.md](README.md); read it rather than restating it here. Every crate is
-`no_std` and needs no allocator by default.
+[README.md](README.md); read it rather than restating it here. Every crate but
+`tc_algo` is `no_std` and needs no allocator by default.
 
 `tc_buffered_cipher` holds the `BufferedCipher` and `BufferedCipherInit`
 contracts, the Rust form of Bouncy Castle's `IBufferedCipher`, its own
@@ -89,11 +89,31 @@ limit are errors through `rand_core` too; a caller who wants a `CryptoRng`
 wraps one in `UnwrapErr` and chooses the panic. They never reseed on their
 own, since they hold no entropy source.
 
+`tc_algo` holds the factories after Bouncy Castle C#'s
+`Org.BouncyCastle.Security`: `DefaultAlgoBuilder` builds an `Algo`, whose
+providers find a digest, cipher, MAC, signer or any other family by name or
+OID and give it behind a trait object. It is the one crate that needs `std`:
+the rows are type-erased behind `Box<dyn ...>` and `Arc`, curves are built
+once in `OnceLock`, and the default random source is the operating system's,
+through `rand` 0.10 with `sys_rng`. CI therefore keeps it off the
+`wasm32-unknown-unknown` and `aarch64-unknown-none` checks. Each feature is
+one `tc_*` crate, named without `tc_`, and none is on by default; a row built
+of several crates, such as HMAC over SHA-256, needs each feature. The rows
+only wire the crates underneath: they take the names, aliases and OIDs of
+Bouncy Castle's `*Utilities` classes and add no checks of their own, so a
+stricter rule belongs in the crate underneath. Its documentation is
+`docs/*.md`, one page per family with a table of every row, included as
+rustdoc by `#![cfg_attr(feature = ..., doc = include_str!(...))]` in the module
+files, so the examples run as doctests; links between pages point at the
+`main` branch on GitHub, since docs.rs cannot follow a relative `.md` link.
+`tests/documentation.rs` scans every source file and requires each public
+function and each method of a public trait to say constant or variable time.
+
 `unsafe` code is forbidden at the crate root.
 
 Rust 1.85 is guaranteed for every build, since every dependency is a `tc_*`
-crate or `rand_core` 0.10, which `tc_drbg` takes and which declares 1.85 as
-well; dev-dependencies are exempt. The MSRV job therefore runs `cargo check`
+crate, `rand_core` 0.10, which `tc_drbg` takes, or `rand` 0.10 and
+`getrandom`, which `tc_algo` takes, and these declare 1.85 as well; dev-dependencies are exempt. The MSRV job therefore runs `cargo check`
 on 1.85 with and without `alloc`; tests run on stable. `.cargo/config.toml`
 sets `incompatible-rust-versions = "allow"` so `Cargo.lock` tracks the latest
 releases and stable CI tests what current toolchains resolve. Adding a
