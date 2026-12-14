@@ -82,7 +82,8 @@ The case of the name does not matter. The output is the length of the message pl
 
 The name and parts are those of Bouncy Castle's `CipherUtilities`, but there is no behaviour of its
 to compare with: the `Init` of its `BufferedIesCipher` throws `NotImplementedException`. This row
-follows that class, and gives the same output as `IesEngine` of `tc_ies` over the same parts.
+follows that class, and gives the same output as `IesEngine` of `tc_buffered_cipher` over the same
+parts.
 
 ## Params
 

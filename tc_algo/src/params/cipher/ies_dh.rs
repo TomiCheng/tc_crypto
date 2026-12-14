@@ -5,8 +5,8 @@ use tc_dh_key::{DhPrivateKey, DhPublicKey};
 use crate::Params;
 
 /// The params of the IES row: this side's private key and the other side's public key, with what
-/// Bouncy Castle's IesParameters holds. Its BufferedIesCipher has no Init yet, so there the four go
-/// to IesEngine.Init instead.
+/// Bouncy Castle's IesParameters holds. Bouncy Castle C#'s own BufferedIesCipher throws in Init, so
+/// there the four go to IesEngine.Init instead.
 pub struct IesDhParams {
     private_key: DhPrivateKey,
     public_key: DhPublicKey,

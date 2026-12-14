@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(opened, message);
     }
 
-    // The vector of Bouncy Castle's ECIESTest on secp192r1, as tc_ies tests it, through the row
+    // The vector of Bouncy Castle's ECIESTest on secp192r1, as tc_buffered_cipher tests it, through the row
     #[test]
     fn the_row_gives_bouncy_castles_vector_on_secp192r1() {
         let curve: Secp192r1 = &SECP192R1_CURVE;
